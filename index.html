@@ -7,6 +7,7 @@
   <style>
     :root {
       --pink-main: #ff7eb3;
+      --pink-deep: #ff4f93;
       --pink-light: #ffe4ef;
       --pink-soft: #fff4f8;
       --cream: #fffdf7;
@@ -34,7 +35,7 @@
       position: relative;
     }
 
-    /* 背景蕾絲花邊裝飾 */
+    /* 背景蕾絲花邊 */
     .lace-top, .lace-bottom {
       position: fixed;
       left: 0;
@@ -42,24 +43,177 @@
       height: 18px;
       background-image: radial-gradient(circle at 12px 0px, transparent 10px, #ffffff 10.5px, #ffffff 16px, transparent 16.5px);
       background-size: 24px 18px;
-      z-index: 20;
+      z-index: 30;
       pointer-events: none;
-      opacity: 0.9;
+      opacity: 0.92;
     }
     .lace-top { top: 0; transform: rotate(180deg); }
     .lace-bottom { bottom: 0; }
 
-    /* 右上角音樂按鈕 */
+    /* 粉紅蕾絲布幕轉場 */
+    .curtain-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 500;
+      pointer-events: none;
+      display: flex;
+      transform: translateY(-105%);
+      transition: transform 0.65s cubic-bezier(0.77, 0, 0.175, 1);
+    }
+    .curtain-overlay.drop {
+      transform: translateY(0%);
+    }
+    .curtain-panel {
+      flex: 1;
+      height: 100%;
+      background: repeating-linear-gradient(
+        90deg,
+        #ffb3d1,
+        #ffb3d1 24px,
+        #ff9ebb 24px,
+        #ff9ebb 48px
+      );
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: inset 0 -18px 0 #fff;
+    }
+    .curtain-badge {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: #fff;
+      color: var(--pink-deep);
+      padding: 12px 26px;
+      border-radius: 999px;
+      font-size: 18px;
+      font-weight: bold;
+      border: 3px dashed var(--pink-main);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+      white-space: nowrap;
+    }
+
+    /* 拍立得合成信封過場 */
+    .envelope-transition {
+      position: fixed;
+      inset: 0;
+      z-index: 450;
+      background: linear-gradient(135deg, #ffe4ef 0%, #fff6d6 50%, #f0e6ff 100%);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    .envelope-transition.show {
+      display: flex;
+    }
+    .flying-mini {
+      position: fixed;
+      width: 56px;
+      height: 68px;
+      background: #fff;
+      border-radius: 4px;
+      box-shadow: 0 6px 14px rgba(0,0,0,0.15);
+      border: 2px solid #ffd6e6;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      z-index: 460;
+      transition: all 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .big-envelope {
+      width: 240px;
+      height: 160px;
+      background: #fff0f5;
+      border: 3px solid #fff;
+      border-radius: 12px;
+      position: relative;
+      box-shadow: 0 14px 32px rgba(255, 126, 179, 0.35);
+      opacity: 0;
+      transform: scale(0.7);
+      transition: all 0.55s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .big-envelope.ready {
+      opacity: 1;
+      transform: scale(1);
+    }
+    .env-flap {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 0;
+      height: 0;
+      border-left: 117px solid transparent;
+      border-right: 117px solid transparent;
+      border-top: 86px solid #ffc2db;
+      transform-origin: top center;
+      transition: transform 0.6s ease;
+      z-index: 2;
+    }
+    .big-envelope.opened .env-flap {
+      transform: rotateX(180deg);
+    }
+    .wax-seal {
+      position: relative;
+      z-index: 3;
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #ff8fb8, #e63973);
+      border: 3px solid #fff;
+      color: #fff;
+      font-size: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 14px rgba(230, 57, 115, 0.45);
+      animation: pulseSeal 1.4s infinite;
+    }
+    .big-envelope.opened .wax-seal {
+      opacity: 0;
+      transform: scale(0.4);
+      transition: all 0.3s ease;
+    }
+    @keyframes pulseSeal {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.1); }
+    }
+
+    /* 日落到夜空轉場 */
+    .sunset-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 480;
+      pointer-events: none;
+      opacity: 0;
+      background: linear-gradient(180deg, #ff9a9e 0%, #fad0c4 35%, #4a306d 70%, #0d091c 100%);
+      background-size: 100% 300%;
+      background-position: 0% 0%;
+      transition: opacity 0.4s ease, background-position 1.5s ease-in-out;
+    }
+    .sunset-overlay.active {
+      opacity: 1;
+      background-position: 0% 100%;
+    }
+
+    /* 音樂按鈕 */
     .music-btn {
       position: fixed;
       top: 24px;
       right: 16px;
       z-index: 100;
-      width: 44px;
-      height: 44px;
+      width: 46px;
+      height: 46px;
       border-radius: 50%;
       border: 2px solid #fff;
-      background: rgba(255, 126, 179, 0.9);
+      background: rgba(255, 126, 179, 0.92);
       color: #fff;
       font-size: 20px;
       display: flex;
@@ -67,40 +221,36 @@
       justify-content: center;
       box-shadow: 0 4px 12px rgba(255, 126, 179, 0.4);
       cursor: pointer;
-      transition: transform 0.2s;
     }
     .music-btn.playing {
       animation: spin 4s linear infinite;
-      background: #ff6aa2;
     }
     @keyframes spin {
       100% { transform: rotate(360deg); }
     }
 
-    /* 左下角返回上一步按鈕 */
+    /* 返回上一步按鈕 */
     .back-btn {
       position: fixed;
       bottom: 26px;
       left: 16px;
       z-index: 100;
-      padding: 8px 14px;
+      padding: 9px 16px;
       border-radius: 999px;
       border: 2px solid #fff;
-      background: rgba(255, 255, 255, 0.9);
+      background: rgba(255, 255, 255, 0.92);
       color: var(--pink-main);
       font-size: 13px;
       font-weight: bold;
-      box-shadow: 0 4px 10px rgba(92, 64, 75, 0.12);
+      box-shadow: 0 4px 12px rgba(92, 64, 75, 0.14);
       cursor: pointer;
       display: none;
       align-items: center;
       gap: 4px;
     }
-    .back-btn:active {
-      transform: scale(0.95);
-    }
+    .back-btn:active { transform: scale(0.95); }
 
-    /* 飄浮背景可愛元素 */
+    /* 背景浮動可愛元素 */
     .bg-float {
       position: fixed;
       pointer-events: none;
@@ -121,7 +271,7 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 28px 20px 70px;
+      padding: 32px 20px 76px;
       z-index: 10;
       text-align: center;
       overflow-y: auto;
@@ -135,61 +285,74 @@
       to { opacity: 1; transform: translateY(0) scale(1); }
     }
 
-    /* 美樂蒂風蝴蝶結標題徽章 */
     .melody-badge {
       display: inline-flex;
       align-items: center;
       gap: 6px;
       background: #fff;
       border: 2px dashed var(--pink-main);
-      padding: 6px 16px;
+      padding: 7px 18px;
       border-radius: 999px;
-      font-size: 14px;
+      font-size: 15px;
       font-weight: bold;
-      color: #ff5c9e;
+      color: var(--pink-deep);
       margin-bottom: 12px;
-      box-shadow: 0 3px 10px rgba(255, 126, 179, 0.2);
+      box-shadow: 0 4px 12px rgba(255, 126, 179, 0.2);
     }
 
     .hint-text {
       margin-top: 14px;
       font-size: 13px;
       color: var(--text-soft);
-      background: rgba(255, 255, 255, 0.75);
+      background: rgba(255, 255, 255, 0.8);
       padding: 6px 14px;
       border-radius: 999px;
     }
 
+    .next-pill-btn {
+      margin-top: 14px;
+      padding: 11px 26px;
+      border-radius: 999px;
+      border: 2px solid #fff;
+      background: linear-gradient(90deg, #ff7eb3, #ff9ebb);
+      color: #fff;
+      font-size: 15px;
+      font-weight: bold;
+      box-shadow: 0 6px 16px rgba(255, 126, 179, 0.35);
+      cursor: pointer;
+      transition: transform 0.15s;
+    }
+    .next-pill-btn:active { transform: scale(0.96); }
+
     /* ===== 第 1 幕：蛋糕長按吹蠟燭 ===== */
     .cake-title {
-      font-size: 26px;
-      color: #ff4f93;
+      font-size: 28px;
+      color: var(--pink-deep);
       text-shadow: 2px 2px 0 #fff;
       margin-bottom: 6px;
     }
     .cake-wrap {
       position: relative;
-      width: 240px;
-      height: 240px;
-      margin: 16px auto 8px;
+      width: 260px;
+      height: 250px;
+      margin: 18px auto 10px;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: flex-end;
       cursor: pointer;
     }
-    /* 可愛粉紅兔耳裝飾（美樂蒂感） */
     .bunny-ears {
       position: absolute;
       top: 18px;
       display: flex;
-      gap: 72px;
+      gap: 78px;
       z-index: 2;
       pointer-events: none;
     }
     .ear {
-      width: 34px;
-      height: 76px;
+      width: 36px;
+      height: 80px;
       background: #ff8fb8;
       border: 3px solid #fff;
       border-radius: 50% 50% 40% 40%;
@@ -206,10 +369,9 @@
     .ear.left { transform: rotate(-16deg); }
     .ear.right { transform: rotate(16deg); }
 
-    /* 蠟燭 */
     .candle {
-      width: 14px;
-      height: 48px;
+      width: 15px;
+      height: 50px;
       background: repeating-linear-gradient(45deg, #fff, #fff 6px, #ffb3d1 6px, #ffb3d1 12px);
       border-radius: 4px;
       position: relative;
@@ -239,10 +401,28 @@
       to { transform: translateX(-50%) scale(1.08, 0.94) rotate(2deg); }
     }
 
-    /* 蛋糕層 */
+    /* 吹熄後的白煙 */
+    .smoke-puff {
+      position: absolute;
+      top: -34px;
+      left: 50%;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.85);
+      filter: blur(2px);
+      pointer-events: none;
+      animation: smokeRise 1.6s ease-out forwards;
+    }
+    @keyframes smokeRise {
+      0% { transform: translate(-50%, 0) scale(0.5); opacity: 0.9; }
+      50% { transform: translate(calc(-50% + 14px), -34px) scale(1.2); opacity: 0.6; }
+      100% { transform: translate(calc(-50% - 10px), -74px) scale(1.9); opacity: 0; }
+    }
+
     .cake-top {
-      width: 130px;
-      height: 52px;
+      width: 140px;
+      height: 54px;
       background: #fff0f5;
       border-radius: 14px 14px 6px 6px;
       border: 3px solid #fff;
@@ -253,15 +433,14 @@
     .cake-top::before {
       content: "🍓 🎀 🍓";
       position: absolute;
-      top: -12px;
+      top: -13px;
       left: 0;
       width: 100%;
       font-size: 16px;
-      letter-spacing: 2px;
     }
     .cake-bottom {
-      width: 180px;
-      height: 68px;
+      width: 196px;
+      height: 72px;
       background: #ffe0ec;
       border-radius: 16px 16px 10px 10px;
       border: 3px solid #fff;
@@ -271,10 +450,10 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 20px;
+      font-size: 22px;
     }
     .cake-plate {
-      width: 214px;
+      width: 230px;
       height: 16px;
       background: #fff;
       border-radius: 999px;
@@ -283,13 +462,13 @@
     }
 
     .progress-bar-wrap {
-      width: 200px;
-      height: 12px;
-      background: rgba(255, 255, 255, 0.85);
+      width: 220px;
+      height: 13px;
+      background: rgba(255, 255, 255, 0.9);
       border-radius: 999px;
       overflow: hidden;
       border: 2px solid #fff;
-      margin-top: 10px;
+      margin-top: 12px;
       box-shadow: 0 2px 6px rgba(0,0,0,0.08);
     }
     .progress-bar-fill {
@@ -298,34 +477,28 @@
       background: linear-gradient(90deg, #ff7eb3, #ffd166, #70d6ff);
       transition: width 0.08s linear;
     }
-    .cake-done-msg {
-      display: none;
-      margin-top: 12px;
-      font-size: 18px;
-      font-weight: bold;
-      color: #ff4f93;
-      background: #fff;
-      padding: 8px 18px;
-      border-radius: 999px;
-      box-shadow: 0 4px 12px rgba(255, 126, 179, 0.25);
-      animation: bounce 0.6s ease;
-    }
-    @keyframes bounce {
-      0%, 100% { transform: scale(1); }
-      50% { transform: scale(1.08); }
-    }
 
-    /* ===== 第 2 幕：回憶扭蛋機 ===== */
+    /* ===== 第 2 幕：擬真回憶扭蛋機 ===== */
     .gacha-machine {
-      width: 230px;
+      width: 260px;
       margin: 10px auto;
       position: relative;
     }
+    .gacha-machine.shaking {
+      animation: machineShake 0.55s ease-in-out;
+    }
+    @keyframes machineShake {
+      0%, 100% { transform: rotate(0deg); }
+      20% { transform: rotate(-5deg) translateX(-4px); }
+      40% { transform: rotate(5deg) translateX(4px); }
+      60% { transform: rotate(-4deg) translateX(-3px); }
+      80% { transform: rotate(4deg) translateX(3px); }
+    }
     .gacha-dome {
-      width: 196px;
-      height: 165px;
+      width: 224px;
+      height: 185px;
       margin: 0 auto;
-      background: rgba(255, 255, 255, 0.72);
+      background: rgba(255, 255, 255, 0.76);
       border: 5px solid #fff;
       border-radius: 50% 50% 30% 30%;
       position: relative;
@@ -334,20 +507,19 @@
     }
     .dome-ball {
       position: absolute;
-      width: 40px;
-      height: 40px;
+      width: 44px;
+      height: 44px;
       border-radius: 50%;
       border: 2px solid #fff;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 18px;
-      box-shadow: inset -4px -4px 8px rgba(0,0,0,0.08);
+      font-size: 20px;
     }
     .gacha-base {
-      width: 182px;
-      height: 118px;
-      margin: -14px auto 0;
+      width: 206px;
+      height: 132px;
+      margin: -16px auto 0;
       background: linear-gradient(180deg, #ff8fb8, #ff6fa5);
       border: 4px solid #fff;
       border-radius: 18px 18px 26px 26px;
@@ -356,11 +528,11 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 10px 20px rgba(255, 111, 165, 0.3);
+      box-shadow: 0 10px 22px rgba(255, 111, 165, 0.32);
     }
     .gacha-knob {
-      width: 58px;
-      height: 58px;
+      width: 62px;
+      height: 62px;
       background: #fff;
       border-radius: 50%;
       border: 4px solid #ffe699;
@@ -368,29 +540,69 @@
       align-items: center;
       justify-content: center;
       font-size: 24px;
+      font-weight: bold;
+      color: var(--pink-deep);
       cursor: pointer;
       box-shadow: 0 4px 10px rgba(0,0,0,0.12);
-      transition: transform 0.35s ease;
+      transition: transform 0.4s ease;
     }
     .gacha-knob.turning {
       transform: rotate(360deg) scale(0.92);
     }
     .gacha-slot {
-      margin-top: 8px;
-      width: 66px;
-      height: 22px;
+      margin-top: 10px;
+      width: 72px;
+      height: 24px;
       background: #5c404b;
       border-radius: 10px;
       border: 2px solid #fff;
     }
+    /* 滾出的扭蛋 */
+    .dropped-capsule {
+      position: absolute;
+      bottom: -8px;
+      left: 50%;
+      transform: translateX(-50%) scale(0);
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      border: 3px solid #fff;
+      background: linear-gradient(180deg, #ff9ebb 50%, #fff 50%);
+      box-shadow: 0 8px 20px rgba(0,0,0,0.22);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      cursor: pointer;
+      z-index: 25;
+      pointer-events: none;
+    }
+    .dropped-capsule.show {
+      pointer-events: auto;
+      animation: capsuleDrop 0.65s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+    @keyframes capsuleDrop {
+      0% { transform: translate(-50%, -26px) scale(0.4); opacity: 0; }
+      60% { transform: translate(-50%, 10px) scale(1.1); opacity: 1; }
+      100% { transform: translate(-50%, 0) scale(1); opacity: 1; }
+    }
+    .dropped-capsule.cracking {
+      animation: capsuleCrack 0.45s ease forwards;
+    }
+    @keyframes capsuleCrack {
+      0% { transform: translate(-50%, 0) scale(1); }
+      50% { transform: translate(-50%, -10px) scale(1.25) rotate(12deg); opacity: 1; }
+      100% { transform: translate(-50%, -18px) scale(1.7); opacity: 0; }
+    }
+
     .gacha-counter {
       font-size: 16px;
       font-weight: bold;
-      color: #ff4f93;
+      color: var(--pink-deep);
       background: #fff;
-      padding: 5px 16px;
+      padding: 6px 18px;
       border-radius: 999px;
-      margin-top: 8px;
+      margin-top: 12px;
       box-shadow: 0 2px 8px rgba(0,0,0,0.08);
     }
 
@@ -398,7 +610,7 @@
     .polaroid-modal {
       position: fixed;
       inset: 0;
-      background: rgba(92, 64, 75, 0.55);
+      background: rgba(92, 64, 75, 0.58);
       backdrop-filter: blur(4px);
       z-index: 200;
       display: none;
@@ -408,18 +620,23 @@
     }
     .polaroid-modal.show {
       display: flex;
-      animation: fadeIn 0.3s ease;
+      animation: fadeIn 0.35s ease;
     }
     .polaroid-card {
       background: #fff;
       width: 100%;
-      max-width: 300px;
-      padding: 14px 14px 22px;
-      border-radius: 8px;
-      box-shadow: 0 18px 36px rgba(0,0,0,0.22);
+      max-width: 320px;
+      padding: 16px 16px 24px;
+      border-radius: 10px;
+      box-shadow: 0 18px 36px rgba(0,0,0,0.24);
       text-align: center;
       transform: rotate(-1.5deg);
       position: relative;
+      animation: zoomPop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    @keyframes zoomPop {
+      from { transform: scale(0.4) rotate(-8deg); opacity: 0; }
+      to { transform: scale(1) rotate(-1.5deg); opacity: 1; }
     }
     .polaroid-card::before {
       content: "🎀";
@@ -434,7 +651,7 @@
       aspect-ratio: 1 / 1;
       background: var(--pink-soft);
       border: 2px dashed #ffc2db;
-      border-radius: 4px;
+      border-radius: 6px;
       overflow: hidden;
       display: flex;
       align-items: center;
@@ -452,71 +669,132 @@
       font-size: 15px;
       color: var(--text-dark);
       font-weight: 600;
-      line-height: 1.5;
+      line-height: 1.55;
     }
     .polaroid-close {
       margin-top: 14px;
       background: var(--pink-main);
       color: #fff;
       border: none;
-      padding: 8px 22px;
+      padding: 9px 24px;
       border-radius: 999px;
       font-size: 14px;
       font-weight: bold;
       cursor: pointer;
     }
 
-    .next-pill-btn {
-      margin-top: 14px;
-      padding: 10px 24px;
-      border-radius: 999px;
-      border: 2px solid #fff;
-      background: linear-gradient(90deg, #ff7eb3, #ff9ebb);
-      color: #fff;
-      font-size: 15px;
-      font-weight: bold;
-      box-shadow: 0 6px 14px rgba(255, 126, 179, 0.35);
-      cursor: pointer;
-    }
-
-    /* ===== 第 3 幕：主軸長信（簡潔小裝飾） ===== */
+    /* ===== 第 3 幕：主軸長信（放大版面＋打字機） ===== */
     .letter-card {
       width: 100%;
-      max-width: 360px;
-      max-height: 70dvh;
+      max-width: 440px;
+      max-height: 68dvh;
       overflow-y: auto;
       background: var(--cream);
       border: 2px solid #ffd6e6;
-      border-radius: 16px;
-      padding: 26px 22px;
+      border-radius: 18px;
+      padding: 28px 24px;
       text-align: left;
-      box-shadow: 0 10px 26px rgba(92, 64, 75, 0.08);
-      position: relative;
-      line-height: 1.85;
-      font-size: 15px;
+      box-shadow: 0 12px 28px rgba(92, 64, 75, 0.1);
+      line-height: 1.9;
+      font-size: 16px;
       color: #4a3a41;
+      position: relative;
     }
     .letter-header {
       text-align: center;
-      font-size: 18px;
+      font-size: 20px;
       font-weight: bold;
-      color: #ff5c9e;
+      color: var(--pink-deep);
       padding-bottom: 12px;
       margin-bottom: 14px;
       border-bottom: 1.5px dashed #ffd6e6;
     }
     .letter-body {
       white-space: pre-wrap;
+      min-height: 120px;
     }
-    .letter-footer {
-      text-align: right;
-      margin-top: 18px;
-      font-size: 14px;
-      color: var(--text-soft);
+    .typing-cursor {
+      display: inline-block;
+      width: 2px;
+      height: 1.1em;
+      background: var(--pink-main);
+      vertical-align: middle;
+      margin-left: 2px;
+      animation: blink 0.7s infinite;
+    }
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0; }
+    }
+    .letter-actions {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 14px;
+    }
+    .skip-type-btn {
+      background: #fff;
+      border: 1.5px solid #ffc2db;
+      color: var(--pink-deep);
+      font-size: 12px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      cursor: pointer;
     }
 
-    /* ===== 第 4 幕：最後煙火秀 ===== */
-    #page4 {
+    /* ===== 第 4 幕：未來許願瓶 ===== */
+    .wish-card {
+      width: 100%;
+      max-width: 400px;
+      background: rgba(255, 255, 255, 0.9);
+      border: 2.5px solid #fff;
+      border-radius: 22px;
+      padding: 26px 22px;
+      box-shadow: 0 12px 30px rgba(255, 126, 179, 0.22);
+      position: relative;
+    }
+    .bottle-icon {
+      font-size: 56px;
+      margin-bottom: 6px;
+      display: inline-block;
+      transition: transform 0.5s ease;
+    }
+    .bottle-icon.glow {
+      transform: scale(1.2) rotate(-6deg);
+      filter: drop-shadow(0 0 14px rgba(255, 214, 102, 0.95));
+    }
+    .wish-textarea {
+      width: 100%;
+      height: 125px;
+      margin-top: 12px;
+      padding: 14px;
+      border-radius: 14px;
+      border: 2px solid #ffd6e6;
+      background: var(--pink-soft);
+      color: var(--text-dark);
+      font-size: 15px;
+      font-family: inherit;
+      resize: none;
+      outline: none;
+      user-select: text;
+    }
+    .wish-textarea:focus {
+      border-color: var(--pink-main);
+      background: #fff;
+    }
+    .wish-done-box {
+      display: none;
+      margin-top: 14px;
+      padding: 14px;
+      background: #fff8e1;
+      border: 1.5px dashed #ffd166;
+      border-radius: 14px;
+      color: #6b5323;
+      font-size: 15px;
+      font-weight: bold;
+    }
+
+    /* ===== 第 5 幕：隆重煙火秀 ===== */
+    #page5 {
       background: radial-gradient(circle at bottom, #2b1d3d 0%, #140f24 65%, #090612 100%);
       color: #fff;
     }
@@ -531,19 +809,19 @@
     .finale-content {
       position: relative;
       z-index: 5;
-      max-width: 330px;
-      padding: 24px 20px;
-      border-radius: 20px;
+      max-width: 360px;
+      padding: 28px 24px;
+      border-radius: 22px;
       background: rgba(255, 255, 255, 0.08);
       border: 1.5px solid rgba(255, 255, 255, 0.25);
-      backdrop-filter: blur(4px);
+      backdrop-filter: blur(5px);
     }
     .finale-msg {
-      font-size: 21px;
+      font-size: 22px;
       font-weight: bold;
-      line-height: 1.8;
+      line-height: 1.85;
       color: #fff;
-      text-shadow: 0 0 14px rgba(255, 126, 179, 0.9);
+      text-shadow: 0 0 16px rgba(255, 126, 179, 0.95);
     }
     .finale-sub {
       margin-top: 14px;
@@ -569,32 +847,54 @@
 </head>
 <body>
 
-  <!-- 背景音樂：之後選好音樂，把 src 裡的網址或檔名（例如 bgm.mp3）放進去即可 -->
+  <!-- 背景音樂：之後選好音樂，把 src 填上檔名或網址即可 -->
   <audio id="bgMusic" loop>
     <source src="" type="audio/mpeg">
   </audio>
 
-  <!-- 蕾絲邊與控制按鈕 -->
+  <!-- 蕾絲邊、音樂與返回按鈕 -->
   <div class="lace-top"></div>
   <div class="lace-bottom"></div>
   <button class="music-btn" id="musicBtn" title="背景音樂開關">🎵</button>
   <button class="back-btn" id="backBtn">← 上一步</button>
-
-  <!-- 浮動背景裝飾（貓咪、愛心、蝴蝶結） -->
   <div id="bgDecor"></div>
+
+  <!-- 粉紅蕾絲布幕轉場 -->
+  <div class="curtain-overlay" id="curtainOverlay">
+    <div class="curtain-panel">
+      <div class="curtain-badge">🎀 下一站：回憶扭蛋機 🐱</div>
+    </div>
+  </div>
+
+  <!-- 拍立得合成信封過場 -->
+  <div class="envelope-transition" id="envTransition">
+    <p id="envHintText" style="margin-bottom: 22px; font-size: 16px; font-weight: bold; color: #ff4f93;">
+      正在把 5 張回憶收進信封裡...
+    </p>
+    <div class="big-envelope" id="bigEnvelope">
+      <div class="env-flap"></div>
+      <div class="wax-seal" id="waxSeal">♥</div>
+    </div>
+    <p id="envClickHint" style="display:none; margin-top: 20px; font-size: 14px; color: #8c6b77;">
+      👆 點擊愛心火漆印章拆開信件
+    </p>
+  </div>
+
+  <!-- 日落到夜空漸層轉場 -->
+  <div class="sunset-overlay" id="sunsetOverlay"></div>
 
   <!-- ===== 第 1 幕：蛋糕長按吹蠟燭 ===== -->
   <section class="page active" id="page1">
     <div class="melody-badge">🎀 Happy Birthday To You 🐱</div>
     <h1 class="cake-title">生日快樂！</h1>
-    <p style="font-size: 14px; color: var(--text-soft);">先在心裡許個願，再長按蛋糕把蠟燭吹熄吧</p>
+    <p style="font-size: 15px; color: var(--text-soft);">長按蛋糕把蠟燭吹熄吧</p>
 
     <div class="cake-wrap" id="cakeBtn">
       <div class="bunny-ears">
         <div class="ear left"></div>
         <div class="ear right"></div>
       </div>
-      <div class="candle">
+      <div class="candle" id="candle">
         <div class="flame" id="flame"></div>
       </div>
       <div class="cake-top"></div>
@@ -606,66 +906,91 @@
       <div class="progress-bar-fill" id="progressFill"></div>
     </div>
 
-    <div class="cake-done-msg" id="cakeDoneMsg">
-      🎉 願望收到囉！點畫面任意處繼續 ✨
-    </div>
+    <button class="next-pill-btn" id="toGachaBtn" style="display:none;">開啟回憶扭蛋機 🎀 →</button>
     <div class="hint-text" id="cakeHint">👆 長按蛋糕約 1.5 秒吹熄蠟燭</div>
   </section>
 
-  <!-- ===== 第 2 幕：回憶扭蛋機 5/5 ===== -->
+  <!-- ===== 第 2 幕：擬真回憶扭蛋機 ===== -->
   <section class="page" id="page2">
     <div class="melody-badge">🐱 回憶扭蛋機 🎀</div>
-    <p style="font-size: 14px; color: var(--text-soft); margin-bottom: 6px;">點擊白色旋鈕，收集我們的小回憶吧</p>
+    <p style="font-size: 14px; color: var(--text-soft); margin-bottom: 6px;">點擊白色旋鈕，搖出我們的小回憶吧</p>
 
-    <div class="gacha-machine">
+    <div class="gacha-machine" id="gachaMachine">
       <div class="gacha-dome">
-        <div class="dome-ball" style="background:#ffb3d1; left:22px; bottom:10px;">🐱</div>
-        <div class="dome-ball" style="background:#ffe699; left:64px; bottom:16px;">🎀</div>
-        <div class="dome-ball" style="background:#b8f2e6; left:106px; bottom:10px;">🐾</div>
-        <div class="dome-ball" style="background:#d8c3ff; left:138px; bottom:24px;">💖</div>
-        <div class="dome-ball" style="background:#ffd6a5; left:48px; bottom:52px;">✨</div>
-        <div class="dome-ball" style="background:#ff9ebb; left:92px; bottom:48px;">🌸</div>
+        <div class="dome-ball" style="background:#ffb3d1; left:24px; bottom:10px;">🐱</div>
+        <div class="dome-ball" style="background:#ffe699; left:72px; bottom:16px;">🎀</div>
+        <div class="dome-ball" style="background:#b8f2e6; left:120px; bottom:10px;">🐾</div>
+        <div class="dome-ball" style="background:#d8c3ff; left:156px; bottom:24px;">💖</div>
+        <div class="dome-ball" style="background:#ffd6a5; left:52px; bottom:58px;">✨</div>
+        <div class="dome-ball" style="background:#ff9ebb; left:104px; bottom:52px;">🌸</div>
       </div>
       <div class="gacha-base">
         <div class="gacha-knob" id="gachaKnob">旋</div>
         <div class="gacha-slot"></div>
       </div>
+      <!-- 掉落的彩色扭蛋 -->
+      <div class="dropped-capsule" id="droppedCapsule">🎁</div>
     </div>
 
     <div class="gacha-counter" id="gachaCounter">已收集：0 / 5</div>
-    <button class="next-pill-btn" id="toLetterBtn" style="display:none;">解鎖生日長信 💌 →</button>
+    <button class="next-pill-btn" id="toEnvelopeBtn" style="display:none;">把回憶封進信封 💌 →</button>
     <div class="hint-text" id="gachaHint">集滿 5 顆就會解鎖下一頁的信喔！</div>
   </section>
 
   <!-- 拍立得彈窗 -->
   <div class="polaroid-modal" id="polaroidModal">
     <div class="polaroid-card">
-      <div class="polaroid-img-box" id="polaroidImgBox">
-        <!-- 照片位置 -->
-      </div>
+      <div class="polaroid-img-box" id="polaroidImgBox"></div>
       <div class="polaroid-caption" id="polaroidCaption"></div>
       <button class="polaroid-close" id="polaroidClose">收進口袋 ♥</button>
     </div>
   </div>
 
-  <!-- ===== 第 3 幕：主軸長信 ===== -->
+  <!-- ===== 第 3 幕：主軸長信（打字機效果） ===== -->
   <section class="page" id="page3">
     <div class="letter-card">
       <div class="letter-header">Dear 禮慈 🎀</div>
-      <!-- ▼ 信的內容直接改這裡 ▼ -->
-      <div class="letter-body" id="letterContent">（這裡放你之後要打的生日長信內容～
-可以慢慢寫，排版會自動保留你的換行。
-
-像是這段時間想對她說的話、
-謝謝她一直以來的陪伴等等。）</div>
-      <div class="letter-footer">🐾 祝妳生日快樂</div>
+      <div class="letter-body" id="letterBody"></div>
+      <div class="letter-actions">
+        <button class="skip-type-btn" id="skipTypeBtn">直接顯示全文</button>
+      </div>
+      <div style="text-align:right; margin-top:14px; font-size:14px; color:var(--text-soft);">🐾 祝妳生日快樂</div>
     </div>
-    <div class="hint-text">點信封外任意處（或下方按鈕）看最後驚喜 ✨</div>
-    <button class="next-pill-btn" id="toFinaleBtn" style="margin-top:10px;">點我看煙火 🎆</button>
+    <button class="next-pill-btn" id="toWishBtn">前往未來許願瓶 ✨ →</button>
   </section>
 
-  <!-- ===== 第 4 幕：最後煙火 ===== -->
+  <!-- ===== 第 4 幕：未來許願瓶（串接 Email） ===== -->
   <section class="page" id="page4">
+    <div class="melody-badge">✨ 未來許願瓶 ✨</div>
+    <div class="wish-card">
+      <div class="bottle-icon" id="bottleIcon">🫙</div>
+      <p style="font-size: 15px; color: var(--text-dark); font-weight: bold;">
+        寫下妳今年的生日願望，或是想跟我一起做的事
+      </p>
+      <p style="font-size: 13px; color: var(--text-soft); margin-top: 4px;">
+        寫好投進瓶子裡，我會努力幫妳實現它！
+      </p>
+
+      <textarea
+        class="wish-textarea"
+        id="wishInput"
+        placeholder="可以自由打一整段話喔...（例如：想一起去吃什麼、想去哪裡玩、或是任何小願望）"
+      ></textarea>
+
+      <button class="next-pill-btn" id="sendWishBtn" style="width: 100%;">投進許願瓶 🌟</button>
+
+      <div class="wish-done-box" id="wishDoneBox">
+        ✨ 願望已經飛進瓶子裡囉！我已經收到，會好好收藏起來幫妳實現 ♥
+      </div>
+    </div>
+
+    <button class="next-pill-btn" id="toFinaleBtn" style="display:none; background: linear-gradient(90deg, #9b72cf, #ff7eb3);">
+      點我看煙火 🎆
+    </button>
+  </section>
+
+  <!-- ===== 第 5 幕：最後隆重煙火 ===== -->
+  <section class="page" id="page5">
     <canvas id="fireworksCanvas"></canvas>
     <div class="finale-content">
       <div style="font-size: 28px; margin-bottom: 10px;">🎆 🎀 🐱</div>
@@ -678,34 +1003,33 @@
   </section>
 
   <script>
-    // ==========================================
-    // 【你可以自行修改的區塊】5 張扭蛋拍立得照片與文字
-    // 之後有照片，就把 image: "" 改成圖片路徑，例如 image: "photo1.jpg"
-    // ==========================================
+    // =====================================================
+    // 【你可以自行修改的 3 個設定區】
+    // =====================================================
+
+    // 1. 許願瓶接收網址：去 https://formspree.io 免費註冊後，把你的專屬網址貼進來
+    //    例如：const FORMSPREE_URL = "https://formspree.io/f/abcd1234";
+    const FORMSPREE_URL = "https://formspree.io/f/myejoday";
+
+    // 2. 5 張扭蛋拍立得照片與文字（把圖片上傳到同一個 GitHub 儲存庫後填入檔名）
     const gachaMemories = [
-      {
-        image: "", // 放照片1網址或檔名
-        caption: "【第 1 張回憶】這裡可以打一行字"
-      },
-      {
-        image: "", // 放照片2網址或檔名
-        caption: "【第 2 張回憶】這裡可以打一行字"
-      },
-      {
-        image: "", // 放照片3網址或檔名
-        caption: "【第 3 張回憶】這裡可以打一行字"
-      },
-      {
-        image: "", // 放照片4網址或檔名
-        caption: "【第 4 張回憶】這裡可以打一行字"
-      },
-      {
-        image: "", // 放照片5網址或檔名
-        caption: "【第 5 張回憶】這裡可以打一行字"
-      }
+      { image: "", caption: "【第 1 張回憶】這裡可以打一行字" },
+      { image: "", caption: "【第 2 張回憶】這裡可以打一行字" },
+      { image: "", caption: "【第 3 張回憶】這裡可以打一行字" },
+      { image: "", caption: "【第 4 張回憶】這裡可以打一行字" },
+      { image: "", caption: "【第 5 張回憶】這裡可以打一行字" }
     ];
 
-    // ===== 背景浮動可愛裝飾 =====
+    // 3. 主軸長信內容（會自動用打字機效果一字一句印出來）
+    const LETTER_TEXT = `（這裡放你之後要打的生日長信內容～
+可以慢慢寫，排版會自動保留你的換行。
+
+像是這段時間想對她說的話、
+謝謝她一直以來的陪伴等等。）`;
+
+    // =====================================================
+    // 背景浮動裝飾
+    // =====================================================
     const bgDecor = document.getElementById("bgDecor");
     const icons = ["🐱", "🎀", "💖", "🐾", "✨", "🌸"];
     for (let i = 0; i < 16; i++) {
@@ -719,31 +1043,69 @@
       bgDecor.appendChild(el);
     }
 
-    // ===== 頁面切換與返回邏輯 =====
-    const pages = ["page1", "page2", "page3", "page4"];
+    // =====================================================
+    // 頁面切換與「返回上一步（重置關卡）」
+    // =====================================================
+    const pages = ["page1", "page2", "page3", "page4", "page5"];
     let currentPage = 0;
     const backBtn = document.getElementById("backBtn");
 
-    function goToPage(index) {
-      if (index < 0 || index >= pages.length) return;
+    function showPage(index) {
       document.getElementById(pages[currentPage]).classList.remove("active");
       currentPage = index;
       document.getElementById(pages[currentPage]).classList.add("active");
       backBtn.style.display = currentPage > 0 ? "flex" : "none";
 
-      if (currentPage === 3) {
-        startFireworks();
-      } else {
-        stopFireworks();
+      if (currentPage === 2) startTypewriter();
+      if (currentPage === 4) startFireworks();
+      else stopFireworks();
+    }
+
+    function resetPage(index) {
+      if (index === 0) {
+        // 重置第 1 關：吹蠟燭
+        candleBlown = false;
+        holdProgress = 0;
+        flame.classList.remove("out");
+        progressFill.style.width = "0%";
+        document.getElementById("toGachaBtn").style.display = "none";
+        document.getElementById("cakeHint").style.display = "inline-block";
+      } else if (index === 1) {
+        // 重置第 2 關：扭蛋機
+        gachaIndex = 0;
+        waitingCapsuleOpen = false;
+        isTurning = false;
+        gachaCounter.textContent = "已收集：0 / 5";
+        droppedCapsule.classList.remove("show", "cracking");
+        document.getElementById("toEnvelopeBtn").style.display = "none";
+        document.getElementById("gachaHint").textContent = "集滿 5 顆就會解鎖下一頁的信喔！";
+      } else if (index === 2) {
+        // 重置第 3 關：打字機長信
+        startTypewriter();
+      } else if (index === 3) {
+        // 重置第 4 關：許願瓶
+        wishInput.value = "";
+        wishInput.disabled = false;
+        sendWishBtn.style.display = "block";
+        sendWishBtn.disabled = false;
+        sendWishBtn.textContent = "投進許願瓶 🌟";
+        wishDoneBox.style.display = "none";
+        bottleIcon.classList.remove("glow");
+        toFinaleBtn.style.display = "none";
       }
     }
 
     backBtn.addEventListener("click", (e) => {
       e.stopPropagation();
-      goToPage(currentPage - 1);
+      const target = currentPage - 1;
+      if (target < 0) return;
+      resetPage(target);
+      showPage(target);
     });
 
-    // ===== 背景音樂控制 =====
+    // =====================================================
+    // 背景音樂控制
+    // =====================================================
     const bgMusic = document.getElementById("bgMusic");
     const musicBtn = document.getElementById("musicBtn");
     let isPlaying = false;
@@ -767,11 +1129,14 @@
       isPlaying = !isPlaying;
     });
 
-    // ===== 第 1 幕：長按吹蠟燭 =====
+    // =====================================================
+    // 第 1 幕：長按吹蠟燭 + 白煙 + 彩帶 + 蕾絲布幕轉場
+    // =====================================================
     const cakeBtn = document.getElementById("cakeBtn");
+    const candle = document.getElementById("candle");
     const flame = document.getElementById("flame");
     const progressFill = document.getElementById("progressFill");
-    const cakeDoneMsg = document.getElementById("cakeDoneMsg");
+    const toGachaBtn = document.getElementById("toGachaBtn");
     const cakeHint = document.getElementById("cakeHint");
     let holdTimer = null;
     let holdProgress = 0;
@@ -786,11 +1151,22 @@
         c.style.left = "50%";
         c.style.top = "45%";
         const angle = Math.random() * Math.PI * 2;
-        const dist = 80 + Math.random() * 180;
+        const dist = 80 + Math.random() * 190;
         c.style.setProperty("--dx", Math.cos(angle) * dist + "px");
         c.style.setProperty("--dy", Math.sin(angle) * dist + 100 + "px");
         document.body.appendChild(c);
         setTimeout(() => c.remove(), 1900);
+      }
+    }
+
+    function spawnSmoke() {
+      for (let i = 0; i < 4; i++) {
+        setTimeout(() => {
+          const s = document.createElement("div");
+          s.className = "smoke-puff";
+          candle.appendChild(s);
+          setTimeout(() => s.remove(), 1700);
+        }, i * 180);
       }
     }
 
@@ -806,9 +1182,12 @@
           holdTimer = null;
           candleBlown = true;
           flame.classList.add("out");
-          cakeDoneMsg.style.display = "inline-block";
-          cakeHint.style.display = "none";
+          spawnSmoke();
           launchConfetti();
+          cakeHint.style.display = "none";
+          setTimeout(() => {
+            toGachaBtn.style.display = "inline-block";
+          }, 550);
         }
       }, 50);
     }
@@ -828,18 +1207,28 @@
     window.addEventListener("pointerup", stopHold);
     window.addEventListener("pointercancel", stopHold);
 
-    // 吹熄後點畫面任意處前往下一頁
-    document.getElementById("page1").addEventListener("click", (e) => {
-      if (candleBlown && !e.target.closest(".back-btn") && !e.target.closest(".music-btn")) {
-        goToPage(1);
-      }
+    // 粉紅蕾絲布幕轉場
+    toGachaBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const curtain = document.getElementById("curtainOverlay");
+      curtain.classList.add("drop");
+      setTimeout(() => {
+        showPage(1);
+      }, 650);
+      setTimeout(() => {
+        curtain.classList.remove("drop");
+      }, 1050);
     });
 
-    // ===== 第 2 幕：回憶扭蛋機 =====
+    // =====================================================
+    // 第 2 幕：擬真扭蛋機 + 合成信封過場
+    // =====================================================
+    const gachaMachine = document.getElementById("gachaMachine");
     const gachaKnob = document.getElementById("gachaKnob");
+    const droppedCapsule = document.getElementById("droppedCapsule");
     const gachaCounter = document.getElementById("gachaCounter");
     const gachaHint = document.getElementById("gachaHint");
-    const toLetterBtn = document.getElementById("toLetterBtn");
+    const toEnvelopeBtn = document.getElementById("toEnvelopeBtn");
     const polaroidModal = document.getElementById("polaroidModal");
     const polaroidImgBox = document.getElementById("polaroidImgBox");
     const polaroidCaption = document.getElementById("polaroidCaption");
@@ -847,76 +1236,221 @@
 
     let gachaIndex = 0;
     let isTurning = false;
-
-    function openPolaroid(item) {
-      if (item.image) {
-        polaroidImgBox.innerHTML = `<img src="${item.image}" alt="回憶照片">`;
-      } else {
-        polaroidImgBox.innerHTML = `<span>📷 這裡預留放合照的位置<br>（第 ${gachaIndex} / 5 張）</span>`;
-      }
-      polaroidCaption.textContent = item.caption;
-      polaroidModal.classList.add("show");
-    }
+    let waitingCapsuleOpen = false;
+    const capsuleTopColors = ["#ff9ebb", "#ffe699", "#b8f2e6", "#d8c3ff", "#ffd6a5"];
 
     gachaKnob.addEventListener("click", (e) => {
       e.stopPropagation();
-      if (isTurning) return;
-      if (gachaIndex >= gachaMemories.length) {
-        goToPage(2);
-        return;
-      }
+      if (isTurning || waitingCapsuleOpen) return;
+      if (gachaIndex >= gachaMemories.length) return;
+
       isTurning = true;
       gachaKnob.classList.add("turning");
+      gachaMachine.classList.add("shaking");
+      gachaHint.textContent = "扣囉扣囉... 扭蛋掉下來囉！";
 
       setTimeout(() => {
         gachaKnob.classList.remove("turning");
+        gachaMachine.classList.remove("shaking");
+        const color = capsuleTopColors[gachaIndex % capsuleTopColors.length];
+        droppedCapsule.style.background = `linear-gradient(180deg, ${color} 50%, #fff 50%)`;
+        droppedCapsule.classList.remove("cracking");
+        droppedCapsule.classList.add("show");
+        waitingCapsuleOpen = true;
+        isTurning = false;
+        gachaHint.textContent = "👆 點一下掉出來的扭蛋打開它！";
+      }, 650);
+    });
+
+    droppedCapsule.addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (!waitingCapsuleOpen) return;
+      droppedCapsule.classList.add("cracking");
+
+      setTimeout(() => {
+        droppedCapsule.classList.remove("show", "cracking");
         const memory = gachaMemories[gachaIndex];
         gachaIndex++;
         gachaCounter.textContent = `已收集：${gachaIndex} / 5`;
-        openPolaroid(memory);
-        isTurning = false;
+
+        if (memory.image) {
+          polaroidImgBox.innerHTML = `<img src="${memory.image}" alt="回憶照片">`;
+        } else {
+          polaroidImgBox.innerHTML = `<span>📷 這裡預留放合照的位置<br>（第 ${gachaIndex} / 5 張）</span>`;
+        }
+        polaroidCaption.textContent = memory.caption;
+        polaroidModal.classList.add("show");
+        waitingCapsuleOpen = false;
 
         if (gachaIndex >= gachaMemories.length) {
-          toLetterBtn.style.display = "inline-block";
-          gachaHint.textContent = "5 顆全部收集完成！可以打開長信囉 💌";
+          toEnvelopeBtn.style.display = "inline-block";
+          gachaHint.textContent = "5 顆全部收集完成！準備拆信囉 💌";
+        } else {
+          gachaHint.textContent = "繼續點擊白色旋鈕扭下一顆！";
         }
-      }, 450);
+      }, 420);
     });
 
     polaroidClose.addEventListener("click", () => {
       polaroidModal.classList.remove("show");
     });
 
-    toLetterBtn.addEventListener("click", (e) => {
+    // 拍立得飛入合成信封過場
+    const envTransition = document.getElementById("envTransition");
+    const bigEnvelope = document.getElementById("bigEnvelope");
+    const envHintText = document.getElementById("envHintText");
+    const envClickHint = document.getElementById("envClickHint");
+
+    toEnvelopeBtn.addEventListener("click", (e) => {
       e.stopPropagation();
-      goToPage(2);
+      envTransition.classList.add("show");
+      bigEnvelope.classList.remove("ready", "opened");
+      envHintText.textContent = "正在把 5 張回憶收進信封裡...";
+      envClickHint.style.display = "none";
+
+      // 產生 5 張飛往中間的小拍立得
+      const miniIcons = ["🐱", "🎀", "🐾", "💖", "✨"];
+      const positions = [
+        { x: "15vw", y: "18vh" },
+        { x: "80vw", y: "20vh" },
+        { x: "12vw", y: "72vh" },
+        { x: "82vw", y: "70vh" },
+        { x: "50vw", y: "12vh" }
+      ];
+      const minis = [];
+      positions.forEach((pos, idx) => {
+        const m = document.createElement("div");
+        m.className = "flying-mini";
+        m.textContent = miniIcons[idx];
+        m.style.left = pos.x;
+        m.style.top = pos.y;
+        document.body.appendChild(m);
+        minis.push(m);
+        setTimeout(() => {
+          m.style.left = "calc(50% - 28px)";
+          m.style.top = "calc(50% - 34px)";
+          m.style.transform = "scale(0.3) rotate(180deg)";
+          m.style.opacity = "0";
+        }, 120 + idx * 90);
+      });
+
+      setTimeout(() => {
+        minis.forEach(m => m.remove());
+        bigEnvelope.classList.add("ready");
+        envHintText.textContent = "信封準備好囉！";
+        envClickHint.style.display = "block";
+      }, 1150);
     });
 
-    // 集滿後點第 2 幕任意空白處也可前進
-    document.getElementById("page2").addEventListener("click", (e) => {
-      if (
-        gachaIndex >= gachaMemories.length &&
-        !polaroidModal.classList.contains("show") &&
-        !e.target.closest("#gachaKnob") &&
-        !e.target.closest(".back-btn") &&
-        !e.target.closest(".music-btn")
-      ) {
-        goToPage(2);
+    bigEnvelope.addEventListener("click", () => {
+      if (!bigEnvelope.classList.contains("ready") || bigEnvelope.classList.contains("opened")) return;
+      bigEnvelope.classList.add("opened");
+      setTimeout(() => {
+        envTransition.classList.remove("show");
+        showPage(2);
+      }, 750);
+    });
+
+    // =====================================================
+    // 第 3 幕：長信打字機效果
+    // =====================================================
+    const letterBody = document.getElementById("letterBody");
+    const skipTypeBtn = document.getElementById("skipTypeBtn");
+    let typeTimer = null;
+
+    function startTypewriter() {
+      if (typeTimer) clearInterval(typeTimer);
+      letterBody.textContent = "";
+      skipTypeBtn.style.display = "inline-block";
+      let i = 0;
+
+      const cursor = document.createElement("span");
+      cursor.className = "typing-cursor";
+
+      typeTimer = setInterval(() => {
+        if (i < LETTER_TEXT.length) {
+          letterBody.textContent = LETTER_TEXT.slice(0, i + 1);
+          letterBody.appendChild(cursor);
+          i++;
+        } else {
+          clearInterval(typeTimer);
+          typeTimer = null;
+          cursor.remove();
+          skipTypeBtn.style.display = "none";
+        }
+      }, 55);
+    }
+
+    skipTypeBtn.addEventListener("click", () => {
+      if (typeTimer) clearInterval(typeTimer);
+      typeTimer = null;
+      letterBody.textContent = LETTER_TEXT;
+      skipTypeBtn.style.display = "none";
+    });
+
+    document.getElementById("toWishBtn").addEventListener("click", () => {
+      if (typeTimer) clearInterval(typeTimer);
+      showPage(3);
+    });
+
+    // =====================================================
+    // 第 4 幕：未來許願瓶（寄到你的信箱）
+    // =====================================================
+    const wishInput = document.getElementById("wishInput");
+    const sendWishBtn = document.getElementById("sendWishBtn");
+    const wishDoneBox = document.getElementById("wishDoneBox");
+    const bottleIcon = document.getElementById("bottleIcon");
+    const toFinaleBtn = document.getElementById("toFinaleBtn");
+
+    sendWishBtn.addEventListener("click", async () => {
+      const text = wishInput.value.trim();
+      if (!text) {
+        alert("先寫下一個小願望再投進瓶子喔！");
+        return;
       }
-    });
 
-    // ===== 第 3 幕：長信前進 =====
-    document.getElementById("toFinaleBtn").addEventListener("click", (e) => {
-      e.stopPropagation();
-      goToPage(3);
-    });
-    document.getElementById("page3").addEventListener("click", (e) => {
-      if (!e.target.closest(".letter-card") && !e.target.closest(".back-btn") && !e.target.closest(".music-btn")) {
-        goToPage(3);
+      sendWishBtn.disabled = true;
+      sendWishBtn.textContent = "正在送出願望...";
+
+      // 若有設定 Formspree 網址，背景寄送到你的 Email
+      if (FORMSPREE_URL) {
+        try {
+          await fetch(FORMSPREE_URL, {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "Accept": "application/json" },
+            body: JSON.stringify({
+              message: text,
+              subject: "🎁 禮慈的生日許願瓶願望！"
+            })
+          });
+        } catch (err) {
+          console.log("傳送失敗", err);
+        }
       }
+
+      bottleIcon.classList.add("glow");
+      wishInput.disabled = true;
+      sendWishBtn.style.display = "none";
+      wishDoneBox.style.display = "block";
+      toFinaleBtn.style.display = "inline-block";
+      launchConfetti();
     });
 
-    // ===== 第 4 幕：Canvas 煙火動畫 =====
+    // 日落到夜空轉場 -> 煙火秀
+    toFinaleBtn.addEventListener("click", () => {
+      const sunset = document.getElementById("sunsetOverlay");
+      sunset.classList.add("active");
+      setTimeout(() => {
+        showPage(4);
+      }, 1500);
+      setTimeout(() => {
+        sunset.classList.remove("active");
+      }, 1900);
+    });
+
+    // =====================================================
+    // 第 5 幕：隆重多發錯落煙火秀
+    // =====================================================
     const canvas = document.getElementById("fireworksCanvas");
     const ctx = canvas.getContext("2d");
     let fwAnim = null;
@@ -930,34 +1464,49 @@
     window.addEventListener("resize", resizeCanvas);
     resizeCanvas();
 
-    function createFirework() {
+    function spawnSingleFirework() {
       const x = Math.random() * canvas.width * 0.8 + canvas.width * 0.1;
-      const y = Math.random() * canvas.height * 0.45 + canvas.height * 0.1;
-      const colors = ["#ff7eb3", "#ffe699", "#b8f2e6", "#d8c3ff", "#70d6ff", "#ff9ebb"];
-      const color = colors[Math.floor(Math.random() * colors.length)];
-      for (let i = 0; i < 36; i++) {
-        const angle = (Math.PI * 2 * i) / 36;
-        const speed = 1.5 + Math.random() * 3.2;
+      const y = Math.random() * canvas.height * 0.45 + canvas.height * 0.08;
+      const palette = ["#ff7eb3", "#ffe699", "#b8f2e6", "#d8c3ff", "#70d6ff", "#ff9ebb", "#ffffff"];
+      const color1 = palette[Math.floor(Math.random() * palette.length)];
+      const color2 = palette[Math.floor(Math.random() * palette.length)];
+      const count = 42 + Math.floor(Math.random() * 24);
+      const power = 2.0 + Math.random() * 2.8;
+
+      for (let i = 0; i < count; i++) {
+        const angle = (Math.PI * 2 * i) / count + (Math.random() * 0.1);
+        const speed = power * (0.4 + Math.random() * 0.8);
         particles.push({
           x, y,
           vx: Math.cos(angle) * speed,
           vy: Math.sin(angle) * speed,
           alpha: 1,
-          color
+          size: 2 + Math.random() * 2,
+          color: i % 2 === 0 ? color1 : color2
         });
       }
     }
 
+    function launchFireworkVolley() {
+      // 一次錯落施放 2 發
+      spawnSingleFirework();
+      setTimeout(() => spawnSingleFirework(), 260);
+      if (Math.random() > 0.45) {
+        setTimeout(() => spawnSingleFirework(), 520);
+      }
+    }
+
     function animateFireworks() {
-      ctx.fillStyle = "rgba(18, 12, 30, 0.2)";
+      ctx.fillStyle = "rgba(14, 10, 26, 0.18)";
       ctx.fillRect(0, 0, canvas.width, canvas.height);
 
       for (let i = particles.length - 1; i >= 0; i--) {
         const p = particles[i];
         p.x += p.vx;
         p.y += p.vy;
-        p.vy += 0.03;
-        p.alpha -= 0.014;
+        p.vx *= 0.98;
+        p.vy += 0.032;
+        p.alpha -= 0.012;
         if (p.alpha <= 0) {
           particles.splice(i, 1);
           continue;
@@ -965,7 +1514,7 @@
         ctx.globalAlpha = p.alpha;
         ctx.fillStyle = p.color;
         ctx.beginPath();
-        ctx.arc(p.x, p.y, 2.6, 0, Math.PI * 2);
+        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
         ctx.fill();
       }
       ctx.globalAlpha = 1;
@@ -975,8 +1524,8 @@
     function startFireworks() {
       if (fwAnim) return;
       resizeCanvas();
-      createFirework();
-      fwTimer = setInterval(createFirework, 900);
+      launchFireworkVolley();
+      fwTimer = setInterval(launchFireworkVolley, 1150);
       animateFireworks();
     }
 
