@@ -267,7 +267,7 @@
       font-weight: bold;
       box-shadow: 0 4px 12px rgba(92, 64, 75, 0.14);
       cursor: pointer;
-      display: flex;
+      display: none;
       align-items: center;
       gap: 4px;
     }
@@ -1020,8 +1020,9 @@
     <div class="finale-content">
       <div style="font-size: 28px; margin-bottom: 10px;">🎆 🎀 ❤️</div>
       <div class="finale-msg">
-        希望妳這次生日有過的很開心<br>
-        未來我還會陪妳過好多好多的生日!!
+        希望妳喜歡我送妳的禮物<br>
+        未來還有好多好多生日我們都要一起過<br>
+        我愛妳游禮慈
       </div>
       <div class="finale-sub">Happy Birthday, My Love ♥</div>
     </div>
@@ -1080,7 +1081,7 @@
       currentPage = index;
       document.getElementById(pages[currentPage]).classList.add("active");
       backBtn.style.display = currentPage > 0 ? "flex" : "none";
-      skipNextBtn.style.display = currentPage < pages.length - 1 ? "flex" : "none";
+      skipNextBtn.style.display = currentPage === 3 ? "flex" : "none";
 
 
       if (currentPage === 2) startTypewriter();
