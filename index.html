@@ -252,6 +252,27 @@
     }
     .back-btn:active { transform: scale(0.95); }
 
+    /* 右下角下一頁 / 略過按鈕 */
+    .skip-next-btn {
+      position: fixed;
+      bottom: 26px;
+      right: 16px;
+      z-index: 100;
+      padding: 9px 16px;
+      border-radius: 999px;
+      border: 2px solid #fff;
+      background: rgba(255, 255, 255, 0.92);
+      color: var(--pink-main);
+      font-size: 13px;
+      font-weight: bold;
+      box-shadow: 0 4px 12px rgba(92, 64, 75, 0.14);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .skip-next-btn:active { transform: scale(0.95); }
+
     /* 背景浮動可愛元素 */
     .bg-float {
       position: fixed;
@@ -860,6 +881,7 @@
   <div class="lace-bottom"></div>
   <button class="music-btn" id="musicBtn" title="背景音樂開關">🎵</button>
   <button class="back-btn" id="backBtn">← 上一步</button>
+   <button class="skip-next-btn" id="skipNextBtn">下一頁 →</button>
   <div id="bgDecor"></div>
 
   <!-- 粉紅蕾絲布幕轉場 -->
@@ -1058,6 +1080,8 @@
       currentPage = index;
       document.getElementById(pages[currentPage]).classList.add("active");
       backBtn.style.display = currentPage > 0 ? "flex" : "none";
+      skipNextBtn.style.display = currentPage < pages.length - 1 ? "flex" : "none";
+
 
       if (currentPage === 2) startTypewriter();
       if (currentPage === 4) startFireworks();
@@ -1105,6 +1129,18 @@
       resetPage(target);
       showPage(target);
     });
+
+    const skipNextBtn = document.getElementById("skipNextBtn");
+    skipNextBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (currentPage >= pages.length - 1) return;
+      if (typeof typeTimer !== "undefined" && typeTimer) {
+        clearInterval(typeTimer);
+        typeTimer = null;
+      }
+      showPage(currentPage + 1);
+    });
+
 
     // =====================================================
     // 背景音樂控制
